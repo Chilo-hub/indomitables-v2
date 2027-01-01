@@ -3,33 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {heroes} from './data';
 const face=(i:number,s='h-12 w-12')=><img src={`/h${i}.jpg`} alt={heroes[i][0]} className={`${s} rounded object-cover`}/>;
 
-type Item={lane:number,y:number,k:'low'|'high'|'coin',id:number};
-const fresh=()=>({lane:1,act:'',t:0,items:[] as Item[],coins:0,score:0,tick:0,over:false});
-export function Dash(){
- const [hero,setHero]=useState<number|null>(null),[paused,setPaused]=useState(false),[,draw]=useState(0),g=useRef(fresh());
- const move=(d:number)=>{g.current.lane=Math.max(0,Math.min(2,g.current.lane+d));draw(n=>n+1)};
- const act=(a:string)=>{const s=g.current;if(!s.t){s.act=a;s.t=12}};
- const restart=()=>{g.current=fresh();setPaused(false);draw(n=>n+1)};
- useEffect(()=>{
-  const key=(e:KeyboardEvent)=>{if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault();
-   if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);if(e.key==='ArrowUp'||e.key===' ')act('jump');if(e.key==='ArrowDown')act('slide');if(e.key==='p')setPaused(p=>!p)};
-  addEventListener('keydown',key);return()=>removeEventListener('keydown',key)},[]);
- useEffect(()=>{if(hero===null||paused)return;const id=setInterval(()=>{const s=g.current;if(s.over)return;
-  s.tick++;const speed=2+Math.min(3,s.tick/400);
-  if(s.t&&!--s.t)s.act='';
-  if(s.tick%Math.round(44/speed*1.6)===0)s.items.push({lane:Math.floor(Math.random()*3),y:-10,k:(['low','high','coin','coin'] as const)[Math.floor(Math.random()*4)],id:s.tick});
-  s.items=s.items.filter(o=>{o.y+=speed;if(o.lane===s.lane&&o.y>76&&o.y<88){if(o.k==='coin'){s.coins++;return false}if(s.act!==(o.k==='low'?'jump':'slide'))s.over=true}return o.y<105});
-  s.score=Math.floor(s.tick/4)+s.coins*10;draw(n=>n+1)},40);return()=>clearInterval(id)},[hero,paused]);
- if(hero===null)return <div><p className="mb-3">Choose your runner. Arrows move, Up jumps, Down slides, P pauses.</p><div className="grid grid-cols-5 gap-2">{heroes.map((h,i)=><button key={h[0]} onClick={()=>{restart();setHero(i)}}>{face(i,'w-full aspect-square')}<span className="text-xs">{h[0]}</span></button>)}</div></div>;
- const s=g.current;
- return <div><p className="tag mb-2">SCORE {s.score} · COINS {s.coins}</p>
-  <div className="relative h-[46dvh] overflow-hidden rounded bg-[repeating-linear-gradient(90deg,#262b2c_0_33%,#d6ef6b55_33%_33.33%)]">
-   {s.items.map(o=><div key={o.id} className={`absolute -translate-x-1/2 text-center text-xs font-bold text-black ${o.k==='coin'?'w-7 h-7 rounded-full bg-gold':'w-20 py-1 rounded '+(o.k==='low'?'bg-orange-400':'bg-sky-300')}`} style={{left:`${o.lane*33.3+16.6}%`,top:`${o.y}%`}}>{o.k==='low'?'JUMP':o.k==='high'?'SLIDE':''}</div>)}
-   <div className="absolute top-[76%] -translate-x-1/2 transition-all" style={{left:`${s.lane*33.3+16.6}%`,transform:`translate(-50%,${s.act==='jump'?'-30px':'0'}) scaleY(${s.act==='slide'?.5:1})`}}>{face(hero,'h-16 w-16')}</div>
-   {(s.over||paused)&&<div className="absolute inset-0 grid place-content-center gap-3 bg-black/75 text-center"><h3 className="text-4xl">{s.over?'Game over':'Paused'}</h3><p>Score {s.score}</p><button className="btn" onClick={s.over?restart:()=>setPaused(false)}>{s.over?'Run again':'Resume'}</button></div>}
-  </div>
-  <div className="mt-2 grid grid-cols-5 gap-2">{([['←',()=>move(-1)],['Jump',()=>act('jump')],['Slide',()=>act('slide')],['→',()=>move(1)],['Pause',()=>setPaused(p=>!p)]] as const).map(([l,f])=><button key={l} className="btn !px-1" onClick={f}>{l}</button>)}</div>
-  <div className="mt-2 flex gap-4 text-sm"><button onClick={restart}>Restart</button><button onClick={()=>setHero(null)}>Change hero</button></div></div>}
+export {Dash} from './dash';
 
 const missions=[['A fallen beam traps a trader.',0],['The bridge floods in one minute!',1],['A child is stranded across a gap.',2],['A hidden cable is sparking in the dust.',3],['Guards block the only exit.',4]] as const;
 export function Rescue(){
